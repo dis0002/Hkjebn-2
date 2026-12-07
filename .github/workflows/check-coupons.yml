@@ -1,0 +1,32 @@
+name: Check Coupon Dates
+
+on:
+  workflow_dispatch:          # manual run
+  schedule:
+    - cron: "0 10 * * *"      # every day at 18:00 HKT (adjust as needed)
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install chromium --with-deps
+
+      - name: Run checker
+        run: node check.js
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: coupon-results
+          path: results.json
