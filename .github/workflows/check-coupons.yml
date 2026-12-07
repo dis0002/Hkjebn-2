@@ -1,9 +1,28 @@
 name: Check Coupon Dates
 
 on:
-  workflow_dispatch:          # manual run
-  schedule:
-    - cron: "0 10 * * *"      # every day at 18:00 HKT (adjust as needed)
+  workflow_dispatch:
+    inputs:
+      end_date:
+        description: 'End date (YYYYMMDD). Leave blank = today'
+        required: false
+        default: ''
+      start_date:
+        description: 'Start date (YYYYMMDD). Leave blank = (end date - days_back)'
+        required: false
+        default: ''
+      days_back:
+        description: 'How many days before end date to start (used only when start_date is blank)'
+        required: false
+        default: '30'
+      loc_id:
+        description: 'int_loc_id'
+        required: false
+        default: '20210'
+      concurrency:
+        description: 'Parallel checks (1-6 recommended)'
+        required: false
+        default: '4'
 
 jobs:
   check:
@@ -23,6 +42,12 @@ jobs:
           npx playwright install chromium --with-deps
 
       - name: Run checker
+        env:
+          END_DATE: ${{ github.event.inputs.end_date }}
+          START_DATE: ${{ github.event.inputs.start_date }}
+          DAYS_BACK: ${{ github.event.inputs.days_back || '30' }}
+          LOC_ID: ${{ github.event.inputs.loc_id || '20210' }}
+          CONCURRENCY: ${{ github.event.inputs.concurrency || '4' }}
         run: node check.js
 
       - name: Upload results
